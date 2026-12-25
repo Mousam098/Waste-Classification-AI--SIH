@@ -1,120 +1,29 @@
-# Waste Classification App
+# Waste classification with image prototypes
 
-A ready-to-run waste classification project for Python 3.13.
+Can a small, inspectable model distinguish two types of waste without a GPU? This Streamlit app compares an uploaded image with two reference vectors and shows the predicted category and a disposal suggestion.
 
-This version does not use TensorFlow, NumPy, or any heavy compiled dependency.  
-It works smoothly on Windows with Python 3.13.
+[Try a sample](dataset/validation/biodegradable/bio_validation_001.jpg) · [Inspect the model](models/waste_model.json) · [Reproduce the validation check](docs/validation.md)
 
-The app classifies waste as:
+## How a prediction works
 
-- Biodegradable
-- Non-Biodegradable
+1. [Extract features](src/features.py) from a 160 × 160 RGB image. Twelve values describe colour, brightness, texture and local pixel differences.
+2. [Train the model](src/train_model.py) by averaging each feature across the 40 training images in each class.
+3. [Score the image](src/predict.py) by summing weighted absolute differences from each class average. The smaller distance wins.
 
-It includes:
+**What the score means**  
+The confidence display uses the gap between the two distances. A large gap indicates a closer match to one prototype. The score has no probability calibration. If the JSON file is missing, the predictor falls back to built-in values.
 
-- Streamlit web interface
-- Lightweight image feature extraction
-- Trainable JSON model
-- Default built-in model fallback
-- Dataset folder structure
-- GitHub-ready files
+## Run locally
 
----
-
-## 1. Install
-
-Open CMD inside the project folder:
+From the repository root in a Python virtual environment, run
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
+python -m streamlit run app/app.py
 ```
 
----
+The [interface](app/app.py) can use the saved model immediately. To rebuild it, follow the [dataset layout](dataset/README.md) and run `python src/train_model.py`. This overwrites the saved JSON.
 
-## 2. Run Directly
+## What the demo establishes
 
-You can run the app even before training:
-
-```bash
-streamlit run app/app.py
-```
-
-The app will use a default built-in model.
-
----
-
-## 3. Add Your Dataset
-
-Put images here:
-
-```text
-dataset/train/biodegradable
-dataset/train/non_biodegradable
-dataset/validation/biodegradable
-dataset/validation/non_biodegradable
-```
-
-Examples:
-
-### Biodegradable
-
-- banana peel
-- leaves
-- vegetable waste
-- food waste
-- paper
-- cardboard
-
-### Non-Biodegradable
-
-- plastic bottle
-- chips packet
-- glass bottle
-- metal can
-- e-waste
-- wrappers
-
----
-
-## 4. Train the Model
-
-After adding images:
-
-```bash
-python src/train_model.py
-```
-
-It will save:
-
-```text
-models/waste_model.json
-```
-
----
-
-## 5. Run the App
-
-```bash
-streamlit run app/app.py
-```
-
----
-
-## 6. GitHub Upload
-
-```bash
-git init
-git add .
-git commit -m "Initial waste classification project"
-git branch -M main
-git remote add origin YOUR_REPOSITORY_URL
-git push -u origin main
-```
-
----
-
-## Important Note
-
-This is a lightweight educational image classifier.  
-For industrial-level accuracy, use a large image dataset and deep learning models such as MobileNetV2, EfficientNet, or ResNet.  
-This project is designed to run easily on your current Python 3.13 setup.
+The saved model classified **20 of 20 synthetic validation images** correctly. All 100 images in the [sample dataset](README_DATASET.txt) are synthetic. A real-world evaluation would need photographs of unseen objects under different lighting and backgrounds. A green plastic bottle, for example, could share colour features with organic waste.
