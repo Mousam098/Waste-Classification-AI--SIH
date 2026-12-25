@@ -1,22 +1,16 @@
-# Dataset Format
+# Synthetic waste images
 
-Put images in these folders:
+The bundled images exercise the [classifier](../README.md) with a balanced 80/20 split. Each folder name supplies the label.
 
-```text
-dataset/train/biodegradable
-dataset/train/non_biodegradable
-dataset/validation/biodegradable
-dataset/validation/non_biodegradable
-```
+| Split | Biodegradable | Non-biodegradable | Use |
+| --- | ---: | ---: | --- |
+| Training | [40 images](train/biodegradable) | [40 images](train/non_biodegradable) | Estimate the two class prototypes |
+| Validation | [10 images](validation/biodegradable) | [10 images](validation/non_biodegradable) | Check predictions on held-out examples |
 
-Recommended split:
+## Adding photographs
 
-- 80% images in train
-- 20% images in validation
+Place image files directly inside the corresponding class folders. The [loader](../src/features.py) accepts JPEG, PNG, WebP and BMP images. The [training script](../src/train_model.py) scans only the training folders and needs readable examples of both classes.
 
-Example:
+Keep all photographs of the same physical object in one split. Separate synthetic and real-world results so a change in the mix of images cannot hide a drop in performance.
 
-If you have 100 biodegradable images:
-
-- 80 images -> dataset/train/biodegradable
-- 20 images -> dataset/validation/biodegradable
+Run `python src/train_model.py` from the repository root to rebuild the model. Check the reported class counts, then follow the [validation instructions](../docs/validation.md).
